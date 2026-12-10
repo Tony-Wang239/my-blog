@@ -1,0 +1,496 @@
+HTML
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人隨筆與數位花園</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #192234;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --border: #253248;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 14px;
+    }
+
+    body[data-theme="minimal"] {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-2: #f2efe9;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --border: #e5e0d8;
+      --font-sans: "Noto Serif TC", Georgia, Cambria, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .controls {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .tags-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tag-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .card h2 {
+      margin: 6px 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .excerpt {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .modal h2 { margin-top: 0; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .field textarea { min-height: 150px; resize: vertical; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body data-theme="tech">
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Logbook &amp; Notes</h1>
+        <p>日常筆記 · 健身登山 · 讀書心得 · 動態標籤空間</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="themeToggle">⚡ 科技感模式</button>
+        <button class="btn btn-primary" id="openNewModal">+ 新增筆記</button>
+      </div>
+    </header>
+
+    <section class="controls">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="搜尋標題、內容或標籤..."
+      />
+      <div class="tags-bar" id="tagsBar"></div>
+    </section>
+
+    <main class="grid" id="postsGrid"></main>
+  </div>
+
+  <!-- 閱讀文章視窗 -->
+  <div class="modal-backdrop" id="readModal">
+    <div class="modal">
+      <div class="meta" id="readMeta"></div>
+      <h2 id="readTitle"></h2>
+      <div class="card-tags" id="readTags" style="margin-bottom: 14px;"></div>
+      <div id="readBody" style="white-space: pre-line;"></div>
+      <div class="modal-footer">
+        <button class="btn" id="closeReadModal">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增文章視窗 -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h2>新增筆記</h2>
+      <form id="postForm">
+        <div class="field">
+          <label for="postTitle">標題</label>
+          <input id="postTitle" required placeholder="例如：週末山徑紀錄" />
+        </div>
+        <div class="field">
+          <label for="postTags">標籤（多個標籤請用逗號分隔，可自由新增）</label>
+          <input id="postTags" required placeholder="例如：登山, 體能, 週記" />
+        </div>
+        <div class="field">
+          <label for="postBody">內容</label>
+          <textarea id="postBody" required placeholder="寫下你的筆記或心得..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancelEdit">取消</button>
+          <button type="submit" class="btn btn-primary">儲存筆記</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "personal_garden_posts_v1";
+    const THEME_KEY = "personal_garden_theme_v1";
+
+    const initialPosts = [
+      {
+        id: "1",
+        title: "訓練與坡度走紀錄",
+        date: "2026-11-28",
+        tags: ["健身", "肌力", "有氧"],
+        body: "今天完成基礎肌力訓練與斜坡快走。重點放在動作控制與呼吸節奏，不盲目加重量，保持穩定輸出。"
+      },
+      {
+        id: "2",
+        title: "山徑步調與補給筆記",
+        date: "2026-11-22",
+        tags: ["登山", "戶外", "筆記"],
+        body: "前半段爬升較陡，每 45 分鐘補充水分與電解質，下坡控制膝蓋緩衝與步頻，整體狀態很穩。"
+      },
+      {
+        id: "3",
+        title: "關於專注與系統化習慣",
+        date: "2026-11-15",
+        tags: ["讀書心得", "日常筆記"],
+        body: "把每天要做的事拆成最小可執行單位，減少切換成本，比單靠意志力撐過一整天更可靠。"
+      }
+    ];
+
+    let posts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || initialPosts;
+    let activeTag = "全部";
+    let searchQuery = "";
+
+    const themeToggle = document.getElementById("themeToggle");
+    const tagsBar = document.getElementById("tagsBar");
+    const postsGrid = document.getElementById("postsGrid");
+    const searchInput = document.getElementById("searchInput");
+
+    function applyTheme(theme) {
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      themeToggle.textContent = theme === "tech" ? "⚡ 科技感模式" : "📖 簡約日誌風";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.body.getAttribute("data-theme");
+      applyTheme(current === "tech" ? "minimal" : "tech");
+    });
+
+    function getAllTags() {
+      const set = new Set();
+      posts.forEach((p) => (p.tags || []).forEach((t) => set.add(t.trim())));
+      return ["全部", ...Array.from(set).filter(Boolean)];
+    }
+
+    function renderTags() {
+      const tags = getAllTags();
+      tagsBar.innerHTML = "";
+      tags.forEach((tag) => {
+        const btn = document.createElement("button");
+        btn.className = `tag-btn ${activeTag === tag ? "active" : ""}`;
+        btn.textContent = tag === "全部" ? "全部" : `#${tag}`;
+        btn.addEventListener("click", () => {
+          activeTag = tag;
+          renderTags();
+          renderPosts();
+        });
+        tagsBar.appendChild(btn);
+      });
+    }
+
+    function renderPosts() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = posts.filter((p) => {
+        const matchTag = activeTag === "全部" || (p.tags || []).includes(activeTag);
+        const matchText =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.body.toLowerCase().includes(q) ||
+          (p.tags || []).some((t) => t.toLowerCase().includes(q));
+        return matchTag && matchText;
+      });
+
+      postsGrid.innerHTML = "";
+      if (!filtered.length) {
+        postsGrid.innerHTML = `<p style="color: var(--muted);">目前沒有符合條件的筆記。</p>`;
+        return;
+      }
+
+      filtered.forEach((post) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="meta">${post.date}</div>
+            <h2>${post.title}</h2>
+            <p class="excerpt">${post.body}</p>
+          </div>
+          <div class="card-tags">
+            ${(post.tags || []).map((t) => `<span class="chip">#${t}</span>`).join("")}
+          </div>
+        `;
+        card.addEventListener("click", () => openReadModal(post));
+        postsGrid.appendChild(card);
+      });
+    }
+
+    const readModal = document.getElementById("readModal");
+    function openReadModal(post) {
+      document.getElementById("readMeta").textContent = `發布日期：${post.date}`;
+      document.getElementById("readTitle").textContent = post.title;
+      document.getElementById("readTags").innerHTML = (post.tags || [])
+        .map((t) => `<span class="chip">#${t}</span>`)
+        .join("");
+      document.getElementById("readBody").textContent = post.body;
+      readModal.classList.add("open");
+    }
+
+    document.getElementById("closeReadModal").addEventListener("click", () => {
+      readModal.classList.remove("open");
+    });
+    readModal.addEventListener("click", (e) => {
+      if (e.target === readModal) readModal.classList.remove("open");
+    });
+
+    const editModal = document.getElementById("editModal");
+    document.getElementById("openNewModal").addEventListener("click", () => {
+      editModal.classList.add("open");
+    });
+    document.getElementById("cancelEdit").addEventListener("click", () => {
+      editModal.classList.remove("open");
+    });
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) editModal.classList.remove("open");
+    });
+
+    document.getElementById("postForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("postTitle").value.trim();
+      const rawTags = document.getElementById("postTags").value;
+      const body = document.getElementById("postBody").value.trim();
+      const tags = rawTags
+        .split(/[,，]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!title || !body) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      posts.unshift({
+        id: String(Date.now()),
+        title,
+        date: today,
+        tags: tags.length ? tags : ["隨筆"],
+        body
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+      e.target.reset();
+      editModal.classList.remove("open");
+      renderTags();
+      renderPosts();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderPosts();
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "tech");
+    renderTags();
+    renderPosts();
+  </script>
+</body>
+</html>
